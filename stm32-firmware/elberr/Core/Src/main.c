@@ -79,6 +79,14 @@ static void MX_TIM3_Init(void);
 
   uint32_t previousBlinkTime = 0;
 
+  void AnimateJaw(){
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 40 );
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 0 );
+    HAL_Delay(200);
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 20 );
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 20 );
+  }
+
 /* USER CODE END 0 */
 
 /**
@@ -116,6 +124,8 @@ int main(void)
   /* USER CODE BEGIN 2 */
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
   HAL_UART_Transmit(&huart2, (uint8_t*)tx_boot_message, sizeof(tx_boot_message), HAL_MAX_DELAY);
   /* USER CODE END 2 */
 
@@ -124,14 +134,16 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-    
+
     /* USER CODE BEGIN 3 */
   uint32_t CurrentTime = HAL_GetTick();
 
   if (CurrentTime - previousBlinkTime >= 4000){ //LCG value to get {1000,2000,3000,4000,5000,6000}
-    Blink(0);
+    Blink(0); 
+    AnimateJaw();
     previousBlinkTime = CurrentTime;
   }
+ 
 
   //READING UART AND TRANSMITTING 
   HAL_UART_Receive_IT(&huart2, (uint8_t*)rx_data, sizeof(rx_data));
@@ -273,9 +285,9 @@ static void MX_TIM3_Init(void)
 
   /* USER CODE END TIM3_Init 1 */
   htim3.Instance = TIM3;
-  htim3.Init.Prescaler = 0;
+  htim3.Init.Prescaler = 80-1;
   htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim3.Init.Period = 65535;
+  htim3.Init.Period = 20000-1;
   htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_Base_Init(&htim3) != HAL_OK)
