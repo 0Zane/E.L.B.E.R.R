@@ -79,12 +79,16 @@ static void MX_TIM3_Init(void);
 
   uint32_t previousBlinkTime = 0;
 
-  void AnimateJaw(){
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 40 );
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 0 );
+  void AnimateJaw(int amplitude){
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 100 ); //Lower JAW
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 ); //Upper
     HAL_Delay(200);
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 20 );
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 20 );
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 40-amplitude ); //lower
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 90 ); //Upper
+    HAL_Delay(200);
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 100 ); //Lower JAW
+    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 ); //Upper
+
   }
 
 /* USER CODE END 0 */
@@ -122,11 +126,14 @@ int main(void)
   MX_TIM2_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
+
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
   HAL_UART_Transmit(&huart2, (uint8_t*)tx_boot_message, sizeof(tx_boot_message), HAL_MAX_DELAY);
+  Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 60 );
+  Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 );
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -140,7 +147,10 @@ int main(void)
 
   if (CurrentTime - previousBlinkTime >= 4000){ //LCG value to get {1000,2000,3000,4000,5000,6000}
     Blink(0); 
-    AnimateJaw();
+    AnimateJaw(20);
+    AnimateJaw(0);
+    HAL_Delay(200);
+    AnimateJaw(30);
     previousBlinkTime = CurrentTime;
   }
  
