@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "servo.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,9 +46,10 @@ TIM_HandleTypeDef htim3;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-char tx_boot_message[] = "STM32 IS CONNECTED";
+char tx_boot_message[20] = "CONNECTED";
 char tx_data[] = "STM32 sent you a message!";
 char rx_data[1];
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -63,32 +64,11 @@ static void MX_TIM3_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-	void Set_Servo_Angle(TIM_HandleTypeDef *htim, uint32_t channel, uint8_t angle ){
-		//500 to 2500 counts
-		uint32_t pulse_length = 500 + (angle *(2500-500)/180);
-		__HAL_TIM_SET_COMPARE(htim, channel, pulse_length);
-	}
-
-	void Blink(uint8_t InitialAngle){
-		Set_Servo_Angle( &htim2, TIM_CHANNEL_1, 100 );
-		Set_Servo_Angle( &htim2, TIM_CHANNEL_2, 100 );
-		HAL_Delay(200);
-		Set_Servo_Angle( &htim2, TIM_CHANNEL_1, InitialAngle );
-		Set_Servo_Angle( &htim2, TIM_CHANNEL_2, InitialAngle );
-	}
 
   uint32_t previousBlinkTime = 0;
 
-  void AnimateJaw(int amplitude){
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 100 ); //Lower JAW
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 ); //Upper
-    HAL_Delay(200);
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 40-amplitude ); //lower
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 90 ); //Upper
-    HAL_Delay(200);
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 100 ); //Lower JAW
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 ); //Upper
-
+ void send_uart(){
+	  HAL_UART_Transmit(&huart2, tx_boot_message, 20, 10);
   }
 
 /* USER CODE END 0 */
@@ -159,6 +139,7 @@ int main(void)
   HAL_UART_Receive_IT(&huart2, (uint8_t*)rx_data, sizeof(rx_data));
   HAL_UART_Transmit(&huart2, (uint8_t*)tx_data, sizeof(tx_data), HAL_MAX_DELAY);
   }
+  send_uart();
   /* USER CODE END 3 */
 }
 
@@ -362,7 +343,7 @@ static void MX_USART2_UART_Init(void)
 
   /* USER CODE END USART2_Init 1 */
   huart2.Instance = USART2;
-  huart2.Init.BaudRate = 115200;
+  huart2.Init.BaudRate = 9600;
   huart2.Init.WordLength = UART_WORDLENGTH_8B;
   huart2.Init.StopBits = UART_STOPBITS_1;
   huart2.Init.Parity = UART_PARITY_NONE;
