@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "servo.h"
+#include "uart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -40,13 +41,15 @@
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
+RNG_HandleTypeDef hrng;
+
 TIM_HandleTypeDef htim2;
 TIM_HandleTypeDef htim3;
 
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-char tx_boot_message[20] = "CONNECTED";
+
 char tx_data[] = "STM32 sent you a message!";
 char rx_data[1];
 
@@ -58,6 +61,7 @@ static void MX_GPIO_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_TIM2_Init(void);
 static void MX_TIM3_Init(void);
+static void MX_RNG_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -65,11 +69,8 @@ static void MX_TIM3_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-  uint32_t previousBlinkTime = 0;
-
- void send_uart(){
-	  HAL_UART_Transmit(&huart2, tx_boot_message, 20, 10);
-  }
+uint32_t previousBlinkTime = 0;
+uint32_t blink_delay = 3;
 
 /* USER CODE END 0 */
 
@@ -105,13 +106,13 @@ int main(void)
   MX_USART2_UART_Init();
   MX_TIM2_Init();
   MX_TIM3_Init();
+  MX_RNG_Init();
   /* USER CODE BEGIN 2 */
 
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
-  HAL_UART_Transmit(&huart2, (uint8_t*)tx_boot_message, sizeof(tx_boot_message), HAL_MAX_DELAY);
   Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 60 );
   Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 );
   /* USER CODE END 2 */
@@ -125,21 +126,25 @@ int main(void)
     /* USER CODE BEGIN 3 */
   uint32_t CurrentTime = HAL_GetTick();
 
-  if (CurrentTime - previousBlinkTime >= 4000){ //LCG value to get {1000,2000,3000,4000,5000,6000}
+  if (CurrentTime - previousBlinkTime >= blink_delay*1000){ //LCG value to get {1000,2000,3000,4000,5000,6000}
     Blink(0); 
     AnimateJaw(20);
     AnimateJaw(0);
     HAL_Delay(200);
     AnimateJaw(30);
     previousBlinkTime = CurrentTime;
+    send_boot_message();
+    if (HAL_RNG_GenerateRandomNumber(&hrng, &blink_delay) == HAL_OK){
+    	blink_delay = blink_delay%5 + 2; //Min value: 2, Max value: 7
+    }
   }
  
 
-  //READING UART AND TRANSMITTING 
+  //READING UART AND TRANSMITTING
   HAL_UART_Receive_IT(&huart2, (uint8_t*)rx_data, sizeof(rx_data));
   HAL_UART_Transmit(&huart2, (uint8_t*)tx_data, sizeof(tx_data), HAL_MAX_DELAY);
   }
-  send_uart();
+
   /* USER CODE END 3 */
 }
 
@@ -191,6 +196,32 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
+}
+
+/**
+  * @brief RNG Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_RNG_Init(void)
+{
+
+  /* USER CODE BEGIN RNG_Init 0 */
+
+  /* USER CODE END RNG_Init 0 */
+
+  /* USER CODE BEGIN RNG_Init 1 */
+
+  /* USER CODE END RNG_Init 1 */
+  hrng.Instance = RNG;
+  if (HAL_RNG_Init(&hrng) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN RNG_Init 2 */
+
+  /* USER CODE END RNG_Init 2 */
+
 }
 
 /**
