@@ -4,5 +4,5 @@
 ../Core/Src/stm32l4xx_hal_msp.c:150:6:HAL_TIM_Base_MspInit	24	static
 ../Core/Src/stm32l4xx_hal_msp.c:177:6:HAL_TIM_MspPostInit	48	static
 ../Core/Src/stm32l4xx_hal_msp.c:241:6:HAL_TIM_Base_MspDeInit	16	static
-../Core/Src/stm32l4xx_hal_msp.c:274:6:HAL_UART_MspInit	184	static
-../Core/Src/stm32l4xx_hal_msp.c:325:6:HAL_UART_MspDeInit	16	static
+../Core/Src/stm32l4xx_hal_msp.c:274:6:HAL_UART_MspInit	192	static
+../Core/Src/stm32l4xx_hal_msp.c:358:6:HAL_UART_MspDeInit	16	static
