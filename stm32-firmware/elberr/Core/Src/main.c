@@ -50,7 +50,6 @@ UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-
 char tx_data[] = "STM32 sent you a message!";
 char rx_data[1];
 
@@ -136,7 +135,6 @@ int main(void)
     HAL_Delay(200);
     AnimateJaw(30);
     previousBlinkTime = CurrentTime;
-    send_boot_message();
     if (HAL_RNG_GenerateRandomNumber(&hrng, &blink_delay) == HAL_OK){
     	blink_delay = blink_delay%5 + 2; //Min value: 2, Max value: 7
     }
@@ -145,7 +143,8 @@ int main(void)
 
   //READING UART AND TRANSMITTING
   HAL_UART_Receive_IT(&huart1, (uint8_t*)rx_data, sizeof(rx_data));
-  HAL_UART_Transmit(&huart1, (uint8_t*)tx_data, sizeof(tx_data), HAL_MAX_DELAY);
+
+  send_boot_message();
   }
 
   /* USER CODE END 3 */
