@@ -13,7 +13,7 @@ enum commandsbytes {
     STATUS_BYTE = 0x00,
     TEMPERATURE_BYTE = 0x01,
     SKULL_STATE_BYTE = 0x02,
-    AP_NUMBER_BYTE = 0x03,
+    AP_COUNT_BYTE = 0x03,
     SERVO_CONTROL_BYTE = 0x04
 };
 

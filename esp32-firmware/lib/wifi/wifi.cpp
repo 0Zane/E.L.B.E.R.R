@@ -4,7 +4,7 @@
 
 using namespace std;
 
-int nScannedWifi(){
+int countAPs(){
     return WiFi.scanNetworks();
 }
 

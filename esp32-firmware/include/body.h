@@ -2,4 +2,4 @@
 
 extern Adafruit_VL53L0X lox;
 
-int skullstate();
+uint8_t skullstate();

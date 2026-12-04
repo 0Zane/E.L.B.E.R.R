@@ -1,8 +1,9 @@
 #include "body.h"
+#include "Arduino.h"
 
 Adafruit_VL53L0X lox = Adafruit_VL53L0X();
 
-int skullstate() {
+uint8_t skullstate() {
   uint16_t distance = lox.readRange();
 
   if (lox.timeoutOccurred()) {

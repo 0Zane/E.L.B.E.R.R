@@ -2,7 +2,7 @@
 
 using namespace std;
 
-int nScannedWifi();
+int countAPs();
 
 array<String,10> wifinames();
 
