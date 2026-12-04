@@ -10,15 +10,16 @@
 #include "wififeatures.h"
 #include "led.h"
 #include "uart.h"
+#include "config.h"
 
 static bool temperatureReady = false;
 static bool skullReady = false;
 
 void setup() {
-  Serial.begin(9600);
+  Serial.begin(UART_BAUDRATE);
 
   Wire.begin(I2C_SDA, I2C_SCL);
-  Wire.setClock(400000L);
+  Wire.setClock(SPI_CLOCK_RATE);
 
   temperatureReady = initBME280();
   if (!temperatureReady) {
@@ -50,6 +51,5 @@ void setup() {
 }
 
 void loop() {
-  uartHandleMessages(temperatureReady, skullReady);
   delay(5);
 }
