@@ -14,6 +14,17 @@ enum commandsbytes {
     TEMPERATURE_BYTE = 0x01,
     SKULL_STATE_BYTE = 0x02,
     AP_COUNT_BYTE = 0x03,
-    SERVO_CONTROL_BYTE = 0x04
+    SERVO_CONTROL_BYTE = 0x04,
+    DIAGNOSIS_REQ_BYTE = 0x05,
+    CPU_MODEL_BYTE
+};
+
+enum ErrorType {
+
+    SPI_ERROR = 0x02,
+    I2C_ERROR = 0x03,
+    INTERNAL_ERROR = 0x04,
+    COMMAND_ERROR = 0x05,
+    UNKNOWN_ERROR = 0x42
 };
 

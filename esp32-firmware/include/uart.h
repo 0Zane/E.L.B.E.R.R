@@ -1,4 +1,7 @@
 #include <Arduino.h>
 
 void uartBegin();
-void uartHandleMessages(bool temperatureReady, bool skullReady);
+void sendInit();
+void sendTemperature();
+void sendSkullState();
+void sendCountWiFi();

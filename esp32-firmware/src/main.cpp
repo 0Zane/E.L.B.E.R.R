@@ -23,6 +23,7 @@ void setup() {
   ledTest(); 
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
+  sendInit();
 
 
 }
