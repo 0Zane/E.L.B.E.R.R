@@ -6,7 +6,7 @@ int countAPs();
 
 array<String,10> wifinames();
 
-struct Wifi {
+struct WifiAP {
     char ssid[33];
     int channel;
     int RSSI;
