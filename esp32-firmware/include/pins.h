@@ -10,8 +10,8 @@
 #define NRF_CE 14
 
 //UART WITH RASPBERRY PI
-#define UART1_RX_PIN 17
-#define  UART1_TX_PIN 18
+#define UART1_RX_PIN 18
+#define  UART1_TX_PIN 17
 
 //LED
 #define NRFLED 1
