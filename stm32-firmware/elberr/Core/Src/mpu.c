@@ -23,10 +23,108 @@ uint16_t Gyro_X_RAW = 0;
 uint16_t Gyro_Y_RAW = 0;
 uint16_t Gyro_Z_RAW = 0;
 
-
-uint8_t check = 0;
 uint8_t mpu_init_success = 0;
 
+#include <stdio.h>
+
+void MPU6050_I2C_Test(void)
+{
+    HAL_StatusTypeDef status;
+
+    printf("\r\n========== I2C TEST ==========\r\n");
+
+    status = HAL_I2C_IsDeviceReady(
+        &hi2c2,
+        MPU6050_ADDR,
+        3,
+        1000
+    );
+
+    printf("I2C Status: %d\r\n", status);
+    printf("I2C Error Code: 0x%08lX\r\n",
+           (unsigned long)HAL_I2C_GetError(&hi2c2));
+
+    if (status == HAL_OK)
+    {
+        printf("[SUCCESS] I2C DEVICE DETECTED\r\n");
+    }
+    else
+    {
+        printf("[ERROR] I2C DEVICE NOT DETECTED\r\n");
+    }
+
+    printf("==============================\r\n");
+}
+
+void MPU6050_Register_Test(void)
+{
+    uint8_t data = 0;
+
+    uint8_t registers[] = {
+        0x75, // WHO_AM_I
+        0x6B, // PWR_MGMT_1
+        0x1B, // GYRO_CONFIG
+        0x1C, // ACCEL_CONFIG
+        0x19, // SMPLRT_DIV
+    };
+
+    printf("\r\n========== REGISTER SCAN ==========\r\n");
+
+    for (int i = 0; i < sizeof(registers); i++)
+    {
+        HAL_StatusTypeDef status = HAL_I2C_Mem_Read(
+            &hi2c2,
+            MPU6050_ADDR,
+            registers[i],
+            I2C_MEMADD_SIZE_8BIT,
+            &data,
+            1,
+            1000
+        );
+
+        if (status == HAL_OK)
+        {
+            printf("REG 0x%02X = 0x%02X\r\n", registers[i], data);
+        }
+        else
+        {
+            printf("REG 0x%02X = READ ERROR\r\n", registers[i]);
+        }
+    }
+
+    printf("===================================\r\n");
+}
+
+uint8_t MPU6050_WhoAmI_Test(void)
+{
+    uint8_t id = 0x00;
+
+    HAL_StatusTypeDef status = HAL_I2C_Mem_Read(
+        &hi2c2,
+        MPU6050_ADDR,
+        WHO_AM_I_REG,
+        I2C_MEMADD_SIZE_8BIT,
+        &id,
+        1,
+        1000
+    );
+
+    printf("\r\n========== MPU6050 TEST ==========\r\n");
+
+    printf("Read Status: %d\r\n", status);
+    printf("WHO_AM_I: 0x%02X\r\n", id);
+
+    if (status == HAL_OK && id == 0x68)
+    {
+        printf("[SUCCESS] MPU6050 IDENTIFIED\r\n");
+        return 1;
+    }
+    else
+    {
+        printf("[ERROR] MPU6050 IDENTIFICATION FAILED\r\n");
+        return 0;
+    }
+}
 
 void MPU6050_Init (void)
     {

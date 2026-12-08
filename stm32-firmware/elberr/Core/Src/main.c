@@ -24,6 +24,7 @@
 #include "servo.h"
 #include "uart.h"
 #include "mpu.h"
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -77,6 +78,15 @@ static void MX_I2C2_Init(void);
 uint32_t previousBlinkTime = 0;
 uint32_t blink_delay = 3;
 
+
+
+int __io_putchar(int ch)
+{
+    HAL_UART_Transmit(&huart2, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
+    return ch;
+}
+
+
 /* USER CODE END 0 */
 
 /**
@@ -121,7 +131,14 @@ int main(void)
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
   Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 60 );
   Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 );
-  MPU6050_Init();
+
+  printf("ELBERR STM32 INITIALIZED!\r\n");
+  printf("UART DEBUG READY!\r\n");
+
+  //MPU6050_Init();
+  MPU6050_I2C_Test();
+  MPU6050_Register_Test();
+MPU6050_WhoAmI_Test();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -464,7 +481,7 @@ static void MX_USART2_UART_Init(void)
 
   /* USER CODE END USART2_Init 1 */
   huart2.Instance = USART2;
-  huart2.Init.BaudRate = 9600;
+  huart2.Init.BaudRate = 115200;
   huart2.Init.WordLength = UART_WORDLENGTH_8B;
   huart2.Init.StopBits = UART_STOPBITS_1;
   huart2.Init.Parity = UART_PARITY_NONE;
