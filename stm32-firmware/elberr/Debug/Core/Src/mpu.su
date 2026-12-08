@@ -1,1 +1,4 @@
-../Core/Src/mpu.c:31:6:MPU6050_Init	32	static
+../Core/Src/mpu.c:30:6:MPU6050_I2C_Test	16	static
+../Core/Src/mpu.c:59:6:MPU6050_Register_Test	40	static
+../Core/Src/mpu.c:98:9:MPU6050_WhoAmI_Test	32	static
+../Core/Src/mpu.c:129:6:MPU6050_Init	32	static
