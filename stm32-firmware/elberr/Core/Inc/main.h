@@ -43,7 +43,6 @@ extern "C" {
 /* USER CODE BEGIN EC */
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim3;
-extern UART_HandleTypeDef huart2;
 extern UART_HandleTypeDef huart1;
 extern I2C_HandleTypeDef hi2c2;
 /* USER CODE END EC */

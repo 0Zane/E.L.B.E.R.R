@@ -23,7 +23,8 @@
 /* USER CODE BEGIN Includes */
 #include "servo.h"
 #include "uart.h"
-#include "mpu.h"
+#include "command_handler.h"
+
 #include <stdio.h>
 /* USER CODE END Includes */
 
@@ -51,7 +52,6 @@ TIM_HandleTypeDef htim2;
 TIM_HandleTypeDef htim3;
 
 UART_HandleTypeDef huart1;
-UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
 char tx_data[] = "STM32 sent you a message!";
@@ -62,7 +62,6 @@ char rx_data[1];
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
-static void MX_USART2_UART_Init(void);
 static void MX_TIM2_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_RNG_Init(void);
@@ -82,7 +81,7 @@ uint32_t blink_delay = 3;
 
 int __io_putchar(int ch)
 {
-    HAL_UART_Transmit(&huart2, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
+    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
     return ch;
 }
 
@@ -118,7 +117,6 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
-  MX_USART2_UART_Init();
   MX_TIM2_Init();
   MX_TIM3_Init();
   MX_RNG_Init();
@@ -132,13 +130,13 @@ int main(void)
   Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 60 );
   Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 );
 
-  printf("ELBERR STM32 INITIALIZED!\r\n");
-  printf("UART DEBUG READY!\r\n");
+  //printf("ELBERR STM32 INITIALIZED!\r\n");
+  //printf("UART DEBUG READY!\r\n");
 
   //MPU6050_Init();
-  MPU6050_I2C_Test();
-  MPU6050_Register_Test();
-MPU6050_WhoAmI_Test();
+  //MPU6050_I2C_Test();
+  //MPU6050_Register_Test();
+  //MPU6050_WhoAmI_Test();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -149,13 +147,9 @@ MPU6050_WhoAmI_Test();
 
     /* USER CODE BEGIN 3 */
   uint32_t CurrentTime = HAL_GetTick();
-
-  if (CurrentTime - previousBlinkTime >= blink_delay*1000){ //LCG value to get {1000,2000,3000,4000,5000,6000}
+  
+  if (CurrentTime - previousBlinkTime >= blink_delay*1000){ 
     Blink(0); 
-    AnimateJaw(20);
-    AnimateJaw(0);
-    HAL_Delay(200);
-    AnimateJaw(30);
     previousBlinkTime = CurrentTime;
     if (HAL_RNG_GenerateRandomNumber(&hrng, &blink_delay) == HAL_OK){
     	blink_delay = blink_delay%5 + 2; //Min value: 2, Max value: 7
@@ -163,10 +157,13 @@ MPU6050_WhoAmI_Test();
   }
  
 
-  //READING UART AND TRANSMITTING
-  HAL_UART_Receive_IT(&huart1, (uint8_t*)rx_data, sizeof(rx_data));
+  UartRxResult received = uart_receive_and_print();
+  if (received.status == HAL_OK){
+    
+    handle_command(received.buffer);
+  }
 
-  send_boot_message();
+  
   }
 
   /* USER CODE END 3 */
@@ -466,41 +463,6 @@ static void MX_USART1_UART_Init(void)
 }
 
 /**
-  * @brief USART2 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_USART2_UART_Init(void)
-{
-
-  /* USER CODE BEGIN USART2_Init 0 */
-
-  /* USER CODE END USART2_Init 0 */
-
-  /* USER CODE BEGIN USART2_Init 1 */
-
-  /* USER CODE END USART2_Init 1 */
-  huart2.Instance = USART2;
-  huart2.Init.BaudRate = 115200;
-  huart2.Init.WordLength = UART_WORDLENGTH_8B;
-  huart2.Init.StopBits = UART_STOPBITS_1;
-  huart2.Init.Parity = UART_PARITY_NONE;
-  huart2.Init.Mode = UART_MODE_TX_RX;
-  huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
-  huart2.Init.OverSampling = UART_OVERSAMPLING_16;
-  huart2.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
-  huart2.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
-  if (HAL_UART_Init(&huart2) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN USART2_Init 2 */
-
-  /* USER CODE END USART2_Init 2 */
-
-}
-
-/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
@@ -544,16 +506,7 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-__weak void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
-{
-  /* Prevent unused argument(s) compilation warning */
-  UNUSED(huart);
 
-  /* NOTE : This function should not be modified, when the callback is needed,
-            the HAL_UART_RxCpltCallback can be implemented in the user file.
-   */
-  HAL_UART_Transmit(&huart2, (uint8_t*)rx_data, sizeof(rx_data), HAL_MAX_DELAY);
-}
 /* USER CODE END 4 */
 
 /**
