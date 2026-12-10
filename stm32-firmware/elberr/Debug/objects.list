@@ -1,3 +1,4 @@
+"./Core/Src/command_handler.o"
 "./Core/Src/main.o"
 "./Core/Src/mpu.o"
 "./Core/Src/servo.o"

@@ -1,0 +1,3 @@
+../Core/Src/command_handler.c:6:9:calculateLastByte	1
+../Core/Src/command_handler.c:11:6:checkLastByte	1
+../Core/Src/command_handler.c:15:6:handle_command	6
