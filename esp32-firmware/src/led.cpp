@@ -3,11 +3,11 @@
 #include "Arduino.h"
 
 void initPins(){
-    pinMode(1, OUTPUT);
-    pinMode(2, OUTPUT);
-    pinMode(3, OUTPUT);
-    pinMode(4, OUTPUT);
-    pinMode(7, OUTPUT);
+    pinMode(OSKULLLED, OUTPUT);
+    pinMode(CSKULLLED, OUTPUT);
+    pinMode(NFSKULLLED, OUTPUT);
+    pinMode(NRFLED, OUTPUT);
+    pinMode(TEMPLED, OUTPUT);
 }
 
 void ledOn(int PIN){
