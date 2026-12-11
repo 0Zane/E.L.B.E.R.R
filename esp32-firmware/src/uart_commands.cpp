@@ -8,6 +8,8 @@
 #include "body.h"
 #include "wififeatures.h"
 #include "config.h"
+#include "uart.h"
+#include "led.h"
 
 HardwareSerial rp5Serial(2);
 
@@ -27,6 +29,7 @@ void sendInit() {
     uint8_t buffer[4] = {STARTING_BYTE, STATUS_BYTE, 0x00, 0x00};
     buffer[3] = calculateLastByte(buffer);
     rp5Serial.write(buffer, 4);
+   
     
 }
 
@@ -64,35 +67,69 @@ void sendError(ErrorType error){
     rp5Serial.write(buffer, 4);
 }
 
+void send_test(){
+	uint8_t test_buffer[4] = {0x42, 0x42, 0x42, 0x42};
+	rp5Serial.write(test_buffer, 4);
+}
+
+
 bool checkLastByte(uint8_t buffer[4]){
     return (calculateLastByte(buffer) == buffer[3]);
 }
+
+
 void handleCommands(){
     if (rp5Serial.available()) {
 
         uint8_t buffer_rx[4];
         rp5Serial.readBytes(buffer_rx, 4);
-        
-        if (buffer_rx[0] != 0x16 || !checkLastByte(buffer_rx)) { //verifying Starting byte and verification byte
+
+        Serial.println("Buffer: ");
+
+        for (int i = 0; i < 4; i ++){
+            Serial.print(buffer_rx[i], HEX);
+        }
+        if ( buffer_rx[0] == 0x14 && buffer_rx[1] == 04 && buffer_rx[2] == 0x01 && buffer_rx[3] == 0x19 )
+        {
+            Serial.println("OK OK OK OK OK");
+            ledOn(OSKULLLED);
+            ledOn(CSKULLLED);
+            ledOn(TEMPLED);
+        }
+
+        if (buffer_rx[0] == 0x14 && checkLastByte(buffer_rx)) { //verifying Starting byte and verification byte  || !checkLastByte(buffer_rx)
+            
+            switch (buffer_rx[1])
+            {
+
+            case 0x42: //Test byte
+                rp5Serial.write(testByte, 4);
+                break;
+
+            case DIAGNOSIS_REQ_BYTE:
+                sendTemperature();
+                sendSkullState();
+                break;
+            
+            case TEMPERATURE_BYTE:
+                sendTemperature();
+                break;
+
+            case AP_COUNT_BYTE:
+                sendCountWiFi();
+                break;
+
+            case SKULL_STATE_BYTE:
+                sendSkullState();
+                break;
+
+            
+            default:
+                break;
+
+            }
+        } else {
             sendError(ErrorType::COMMAND_ERROR);
         }
-
-        switch (buffer_rx[1])
-        {
-
-        case 0x42: //Test byte
-            rp5Serial.write(testByte, 4);
-            break;
-
-        case DIAGNOSIS_REQ_BYTE:
-            sendTemperature();
-            sendSkullState();
-            break;
-        
-        default:
-            break;
-
-        }
-
     }
 }

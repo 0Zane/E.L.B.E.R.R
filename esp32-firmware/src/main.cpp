@@ -15,19 +15,25 @@
 
 
 void setup() {
-
+  initPins();
   setupUART();
-  setupI2C();
-  setupBME();
-  setupLox();
-  ledTest(); 
+  //setupI2C();
+  //setupBME();
+  //setupLox();
+  //ledTest(); 
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
   sendInit();
-
+  //ledOn(CSKULLLED);
+  //Serial.println("Hello");
 
 }
 
 void loop() {
-  delay(5);
+  delay(1000);
+  handleCommands();
+  sendInit();
+  
+  
+
 }

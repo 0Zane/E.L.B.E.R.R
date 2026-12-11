@@ -17,7 +17,7 @@ static bool temperatureReady = false;
 static bool skullReady = false;
 
 void setupUART(){
-  Serial.begin(UART_BAUDRATE);
+    Serial.begin(UART_BAUDRATE);
     uartBegin();
     }
 
