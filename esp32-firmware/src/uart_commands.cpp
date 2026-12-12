@@ -21,7 +21,7 @@ uint8_t calculateLastByte(uint8_t buffer[4]){
 }
 
 void uartBegin() {
-    rp5Serial.begin(UART2_BAUDRATE, SERIAL_8N1, UART1_RX_PIN, UART1_TX_PIN);
+    rp5Serial.begin(UART_RP_BAUDRATE, SERIAL_8N1, UART1_RX_PIN, UART1_TX_PIN);
     rp5Serial.setTimeout(UART_TIMEOUT);
 }
 

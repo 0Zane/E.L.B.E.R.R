@@ -3,7 +3,7 @@
 #include "Arduino.h"
 
 #define UART_BAUDRATE 9600
-#define UART2_BAUDRATE 115200
+#define UART_RP_BAUDRATE 115200
 #define STARTING_BYTE 0x16
 #define I2C_CLOCK_RATE 400000L
 
