@@ -1,12 +1,9 @@
-"""E.L.B.E.R.R. voice loop: mic -> text -> local LLM -> espeak-ng."""
+#E.L.B.E.R.R. voice loop: mic -> text -> local LLM -> espeak-ng.
 
 from __future__ import annotations
-
-import json
 import os
 import time
 from threading import Thread
-
 import ollama
 
 from system.boot import bootsound
@@ -22,7 +19,6 @@ HISTORY_TURNS = 4
 
 
 stm32_communication : UartDevice = UartDevice(BAUDRATE = 115200, SOURCE_ADDRESS_BYTE = 0x14, TARGET_ADDRESS_BYTE = 0x15, PORT="/dev/serial0" , TIMEOUT=8.0)
-esp32_communication : UartDevice = UartDevice(BAUDRATE = 115200, SOURCE_ADDRESS_BYTE = 0x14, TARGET_ADDRESS_BYTE = 0x14, PORT="/dev/serial0", TIMEOUT=8.0)
 
 
 def _load_whisper_into(holder: dict) -> None:
@@ -32,56 +28,46 @@ def _load_whisper_into(holder: dict) -> None:
 def main() -> None:
     started = time.perf_counter()
     holder: dict = {}
+
+    #Launching thread to not stop the RP5 working knowing that the voice recognition model takes time to load
     stt_thread = Thread(target=_load_whisper_into, args=(holder,), daemon=True)
     stt_thread.start()
 
+    #Playing melody on speakers
     bootsound()
 
+    #STARTING UART COMMUNICATIONS BY CREATING UartDevice instances
+    stm32_communication : UartDevice = UartDevice(BAUDRATE = 115200, SOURCE_ADDRESS_BYTE = 0x14, TARGET_ADDRESS_BYTE = 0x15, PORT="/dev/serial0" , TIMEOUT=8.0)
+    esp32_communication : UartDevice = UartDevice(BAUDRATE = 115200, SOURCE_ADDRESS_BYTE = 0x14, TARGET_ADDRESS_BYTE = 0x14, PORT="/dev/serial0", TIMEOUT=8.0)
+
+    #creating Model API
     client = ollama.Client()
     print("Loading mind...", flush=True)
     warmup(client, MODEL)
 
-    stt_thread.join()
+    stt_thread.join() #wait for thread to finish before continuing
     listener = Listener(model=holder["model"])
     listener.prime()
 
-    esp32 = Esp32UART()
-    esp32.start()
     print(f"Online in {time.perf_counter() - started:.1f}s", flush=True)
 
-    history: list[dict] = []
+    history: list[dict] = [] #user / 
 
     while True:
+
+        #Formatting STT into conversation history
         text = listener.listen()
         print(f"> {text}", flush=True)
         history.append({"role": "user", "content": text})
 
-        context = esp32.snapshot()
-        requested_commands = commands_for_utterance(text)
-        if requested_commands:
-            command = requested_commands[0]
-            try:
-                context = esp32.request(command).result(timeout=esp32.response_timeout)
-            except TimeoutError as exc:
-                print(f"[uart] request timed out: {exc}", flush=True)
-                context = esp32.snapshot()
-                context["request_status"] = "timeout"
-                context["requested_command"] = int(command)
-            except RuntimeError as exc:
-                print(f"[uart] request failed: {exc}", flush=True)
-                context = esp32.snapshot()
-                context["request_status"] = "unavailable"
-                context["requested_command"] = int(command)
-
+        #preparing message for LLM
         messages = history[:-1] + [
             {
                 "role": "user",
-                "content": (
-                    f"ESP32 data (JSON): {json.dumps(context, separators=(',', ':'))}\n"
-                    f"User said: {text}"
-                ),
+                "content": f"User said: {text}",
             }
         ]
+
         reply_parts: list[str] = []
         t0 = time.perf_counter()
         first = True
@@ -99,8 +85,8 @@ def main() -> None:
             continue
 
         if reply_parts:
-            history.append({"role": "assistant", "content": " ".join(reply_parts)})
-            history = history[-(HISTORY_TURNS * 2) :]
+            history.append({"role": "me", "content": " ".join(reply_parts)})
+            history = history[-(HISTORY_TURNS * 2) :] #reducing conversation size when sending to LLM
 
 
 if __name__ == "__main__":
