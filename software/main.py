@@ -9,17 +9,20 @@ from threading import Thread
 
 import ollama
 
-from boot import bootsound
-from llm import stream_sentences, warmup
-from stt import Listener, load_whisper
-from tts import speak
-from uart_communication import (
-    Esp32UART,
-    commands_for_utterance,
+from system.boot import bootsound
+from intelligence.llm import stream_sentences, warmup
+from intelligence.stt import Listener, load_whisper
+from intelligence.tts import speak
+from brain_communication.uart import (
+    UartDevice
 )
 
 MODEL = os.environ.get("ELBERR_MODEL", "ELBERR")
 HISTORY_TURNS = 4
+
+
+stm32_communication : UartDevice = UartDevice(BAUDRATE = 115200, SOURCE_ADDRESS_BYTE = 0x14, TARGET_ADDRESS_BYTE = 0x15, PORT="/dev/serial0" , TIMEOUT=8.0)
+esp32_communication : UartDevice = UartDevice(BAUDRATE = 115200, SOURCE_ADDRESS_BYTE = 0x14, TARGET_ADDRESS_BYTE = 0x14, PORT="/dev/serial0", TIMEOUT=8.0)
 
 
 def _load_whisper_into(holder: dict) -> None:
