@@ -5,13 +5,14 @@ import os
 import time
 from threading import Thread
 import ollama
-
+import random as ra
 from system.boot import bootsound
 from intelligence.llm import stream_sentences, warmup
 from intelligence.stt import Listener, load_whisper
 from intelligence.tts import speak
 from brain_communication.uart import (
-    UartDevice
+    UartDevice,
+    move_jaw,
 )
 
 MODEL = os.environ.get("ELBERR_MODEL", "ELBERR")
@@ -77,6 +78,7 @@ def main() -> None:
                     print(f"[llm] first audio {time.perf_counter() - t0:.2f}s", flush=True)
                     first = False
                 print(f"< {sentence}", flush=True)
+                move_jaw(ra.randint(0,4) * 10)
                 speak(sentence)
                 reply_parts.append(sentence)
         except Exception as exc:
