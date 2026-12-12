@@ -10,16 +10,11 @@ from system.boot import bootsound
 from intelligence.llm import stream_sentences, warmup
 from intelligence.stt import Listener, load_whisper
 from intelligence.tts import speak
-from brain_communication.uart import (
-    UartDevice,
-    move_jaw,
-)
+from brain_communication.commands import move_jaw
+from brain_communication.uart import UartDevice
 
 MODEL = os.environ.get("ELBERR_MODEL", "ELBERR")
 HISTORY_TURNS = 4
-
-
-stm32_communication : UartDevice = UartDevice(BAUDRATE = 115200, SOURCE_ADDRESS_BYTE = 0x14, TARGET_ADDRESS_BYTE = 0x15, PORT="/dev/serial0" , TIMEOUT=8.0)
 
 
 def _load_whisper_into(holder: dict) -> None:
@@ -38,8 +33,14 @@ def main() -> None:
     bootsound()
 
     #STARTING UART COMMUNICATIONS BY CREATING UartDevice instances
-    stm32_communication : UartDevice = UartDevice(BAUDRATE = 115200, SOURCE_ADDRESS_BYTE = 0x14, TARGET_ADDRESS_BYTE = 0x15, PORT="/dev/serial0" , TIMEOUT=8.0)
-    esp32_communication : UartDevice = UartDevice(BAUDRATE = 115200, SOURCE_ADDRESS_BYTE = 0x14, TARGET_ADDRESS_BYTE = 0x14, PORT="/dev/serial0", TIMEOUT=8.0)
+    esp32_communication = UartDevice(
+        BAUDRATE=115200,
+        SOURCE_ADDRESS_BYTE=0x14,
+        TARGET_ADDRESS_BYTE=0x16,
+        PORT="/dev/serial0",
+        TIMEOUT=8.0,
+    )
+    esp32_communication.start_communication()
 
     #creating Model API
     client = ollama.Client()
@@ -78,7 +79,7 @@ def main() -> None:
                     print(f"[llm] first audio {time.perf_counter() - t0:.2f}s", flush=True)
                     first = False
                 print(f"< {sentence}", flush=True)
-                move_jaw(ra.randint(0,4) * 10)
+                move_jaw(esp32_communication, ra.randint(0,4) * 10)
                 speak(sentence)
                 reply_parts.append(sentence)
         except Exception as exc:

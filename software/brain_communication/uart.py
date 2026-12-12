@@ -1,9 +1,4 @@
 import serial
-import serial.tools.list_ports as prtlst
-import RPi.GPIO as GPIO
-import time
-
-from commands import *
 
 
 class UartDevice:
@@ -20,11 +15,6 @@ class UartDevice:
             print(f"UART communication has already started between {self.source_address_byte} and {self.target_address_byte}")
 
         else:
-            #Creating the initialization buffer
-            buffer = [self.source_address_byte, commands.get("status"), 0x00, 0x00]
-            calculateLastByte(buffer)
-
-            #Starting the UART communication
             self.ser = serial.Serial(
                 port= self.port,
                 baudrate= self.baudrate,
@@ -34,7 +24,7 @@ class UartDevice:
             self.initialized = True
             print(f"UART communication just started between {self.source_address_byte} and {self.target_address_byte}")
 
-    def send_buffer(self, buffer):
+    def send_buffer(self, buffer: list[int]) -> bool:
 
         if not self.initialized:
             print("Can't send UART buffer: communication not initialized")
@@ -53,7 +43,7 @@ class UartDevice:
             print(f"UART send error: {e}")
             return False
 
-    def read_buffer(self):
+    def read_buffer(self) -> list[int] | None:
 
         if not self.initialized:
             return None

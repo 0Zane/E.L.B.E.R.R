@@ -1,5 +1,5 @@
 from system.config import *
-from commands import (device_addresses, commands)
+from .commands import commands, device_addresses
 
 def translate(buffer):
 
