@@ -33,6 +33,13 @@ def main() -> None:
     bootsound()
 
     #STARTING UART COMMUNICATIONS BY CREATING UartDevice instances
+    stm32_communication = UartDevice(
+        BAUDRATE=115200,
+        SOURCE_ADDRESS_BYTE=0x14,
+        TARGET_ADDRESS_BYTE=0x15,
+        PORT="/dev/ttyAMA0",
+        TIMEOUT=8.0,
+    )
     esp32_communication = UartDevice(
         BAUDRATE=115200,
         SOURCE_ADDRESS_BYTE=0x14,
@@ -40,7 +47,7 @@ def main() -> None:
         PORT="/dev/serial0",
         TIMEOUT=8.0,
     )
-    esp32_communication.start_communication()
+    stm32_communication.start_communication()
 
     #creating Model API
     client = ollama.Client()
@@ -79,7 +86,7 @@ def main() -> None:
                     print(f"[llm] first audio {time.perf_counter() - t0:.2f}s", flush=True)
                     first = False
                 print(f"< {sentence}", flush=True)
-                move_jaw(esp32_communication, ra.randint(0,4) * 10)
+                move_jaw(stm32_communication, ra.randint(0,4) * 10)
                 speak(sentence)
                 reply_parts.append(sentence)
         except Exception as exc:
