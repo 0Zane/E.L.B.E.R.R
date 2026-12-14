@@ -1,61 +1,109 @@
-# MY CUSTOM 4 BYTES PROTOCOL
+# Brain Protocol
 
-0xAA Starting byte
-0xBB Command byte
-0xCC Value byte
-0xDD Verification byte
+A 4-byte protocol used for communication between the ESP32, STM32, and Raspberry Pi.
 
-## Starting byte:
-0x16 for ESP transmission
-0x15 for STM32 transmission
-0x14 for Raspberry pi transmission 
+## Packet format
 
+| Position | Name | Description |
+|:---------|:-----|:------------|
+| 1 | Starting byte | Identifies the transmitting device |
+| 2 | Command byte | Identifies the command or data type |
+| 3 | Value byte | Contains a value or command parameter |
+| 4 | Verification byte | Contains the checksum |
 
-## Theme bytes & values
-0x00 Status code: 
-    0x00 0x00 Initialized
-    0x00 0x01 OK
-    0x00 0x02 SPI error
-    0x00 0x03 I2C error  
-    0x00 0x04 internal error
-    0x00 0x05 Invalid command
-    0x00 0x42 unknown error
+```text
+| 0xAA | 0xBB | 0xCC | 0xDD |
+|------|------|------|------|
+| Start| Command | Value | Checksum |
+```
 
-0x01 Temperature:
-    0x01 0x{value}
+## Starting bytes
 
-0x02 Skull State: 3 values
-    0x02 0x00 Can't be found
-    0x02 0x01 closed
-    0x02 0x02 non fixed
-    0x02 0x03 opened
+| Value | Transmitter |
+|:-----:|:------------|
+| `0x16` | ESP32 |
+| `0x15` | STM32 |
+| `0x14` | Raspberry Pi |
 
-0x03 Surrounding WiFi AP
-    0x03 0x{value}
+## Commands and values
 
-0x04 Servo control
-    0x04 0x00
-    0x04 0x01 Talk
-    0x04 0x02 Scream
-    0x04 0x03 Close eyes
-    0x04 0x04 Open eyes
+### `0x00` - Status code
 
-0x05 diagnosis request
-    0x05 
+| Command | Value | Meaning |
+|:-------:|:-----:|:--------|
+| `0x00` | `0x00` | Initialized |
+| `0x00` | `0x01` | OK |
+| `0x00` | `0x02` | SPI error |
+| `0x00` | `0x03` | I2C error |
+| `0x00` | `0x04` | Internal error |
+| `0x00` | `0x05` | Invalid command |
+| `0x00` | `0x42` | Unknown error |
 
-## Ending byte (verification byte)
-    The emitter sends an ending byte corresponding to the sum of every byte (base ).
-    Then the receiver remakes the sum and if it corresponds to this ending byte everything is okay.
+### `0x01` - Temperature
 
-    for example
+| Command | Value | Meaning |
+|:-------:|:-----:|:--------|
+| `0x01` | `0x{value}` | Temperature value |
 
-    THe ESP32 sending a temperature of 20 degrees celsius would be:
+### `0x02` - Skull state
 
-    0x16 0x01 0x20 0x37
+| Command | Value | Meaning |
+|:-------:|:-----:|:--------|
+| `0x02` | `0x00` | Can't be found |
+| `0x02` | `0x01` | Closed |
+| `0x02` | `0x02` | Not fixed |
+| `0x02` | `0x03` | Opened |
 
-    because: 16(b:16) is 22(b:10), 1 is 1, and 22(b:16) is 32(b:16) and 22 + 32 + 1 = 55  and 55(b:10) is 37(b:16)
+### `0x03` - Surrounding Wi-Fi AP
 
+| Command | Value | Meaning |
+|:-------:|:-----:|:--------|
+| `0x03` | `0x{value}` | Wi-Fi access-point value |
 
-## Test byte
+### `0x04` - Servo control
 
-0x42 042 0x042 0x42
+| Command | Value | Action |
+|:-------:|:-----:|:-------|
+| `0x04` | `0x00` | No action |
+| `0x04` | `0x01` | Talk |
+| `0x04` | `0x02` | Scream |
+| `0x04` | `0x03` | Close eyes |
+| `0x04` | `0x04` | Open eyes |
+
+### `0x05` - Diagnosis request
+
+| Command | Value | Meaning |
+|:-------:|:-----:|:--------|
+| `0x05` | `-` | Request diagnosis |
+
+## Verification byte
+
+The verification byte is the 8-bit checksum of the first three bytes. The receiver calculates the same sum and accepts the packet only if it matches the verification byte.
+
+The checksum is the sum of the three bytes, expressed in hexadecimal.
+
+### Example: ESP32 temperature packet
+
+An ESP32 sends a temperature of `20 °C`:
+
+```text
+0x16  0x01  0x20  0x37
+ ^     ^     ^     ^
+ |     |     |     +-- Checksum
+ |     |     +-------- Temperature: 32 decimal / 20 hexadecimal
+ |     +-------------- Command: temperature
+ +-------------------- ESP32 starting byte
+```
+
+Calculation:
+
+```text
+0x16 + 0x01 + 0x20
+  22 +    1 +   32 = 55 decimal = 0x37 hexadecimal
+```
+
+## Test bytes
+
+```text
+0x42  0x42  0x42  0x42
+```
