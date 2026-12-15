@@ -26,26 +26,30 @@ def calculateLastByte(buffer: list[int]) -> int:
         raise ValueError("Expected a four-byte command buffer")
     return sum(buffer[:3]) & 0xFF
 
-def req_temperature(communication: UartDevice) -> None:
+def req_temperature(communication: UartDevice) -> bool:
     buffer = [device_addresses["RP5"], commands["temperature"], 0x00, 0x00]
     buffer[3] = calculateLastByte(buffer)
-    communication.send_buffer(buffer)
+    return communication.send_buffer(buffer)
 
-def req_skullstate(communication: UartDevice) -> None:
+def req_skullstate(communication: UartDevice) -> bool:
     buffer = [device_addresses["RP5"], commands["skull_state"], 0x00, 0x00]
     buffer[3] = calculateLastByte(buffer)
-    communication.send_buffer(buffer)
+    return communication.send_buffer(buffer)
 
-def req_surrounding_ap(communication: UartDevice) -> None:
+def req_surrounding_ap(communication: UartDevice) -> bool:
     buffer = [device_addresses["RP5"], commands["surrounding_ap"], 0x00, 0x00]
     buffer[3] = calculateLastByte(buffer)
-    communication.send_buffer(buffer)
+    return communication.send_buffer(buffer)
 
 def move_jaw(communication: UartDevice, amplitude: int) -> None:
     buffer = [device_addresses["RP5"], commands["servo_control"], amplitude & 0xFF, 0x00]
     buffer[3] = calculateLastByte(buffer)
     communication.send_buffer(buffer)
 
+def servo_action(communication: UartDevice, action: int) -> bool:
+    buffer = [device_addresses["RP5"], commands["servo_control"], action & 0xFF, 0x00]
+    buffer[3] = calculateLastByte(buffer)
+    return communication.send_buffer(buffer)
 def system_diagnosis():
     #send 4 bytes buffer system diagnosis to STM32 and ESP32 and get response
     #format response

@@ -56,3 +56,7 @@ def bootsound() -> None:
         stderr=subprocess.DEVNULL,
         check=False,
     )
+
+def registerBootData():
+    pass
+    #register each booting time
