@@ -4,20 +4,19 @@
   <h1>E.L.B.E.R.R.</h1>
 
   <p>
-    A fanmade animatronic robot powered by local AI, embedded control systems,
-    and custom hardware.
+    A fanmade animatronic robot powered by local AI, embedded control,
+    custom hardware, and a four-byte communication protocol.
   </p>
 
   <p>
-    <a href="https://github.com/0Zane/E.L.B.E.R.R./stargazers">
-      <img alt="Stars" src="https://img.shields.io/github/stars/0Zane/E.L.B.E.R.R.?style=for-the-badge">
+    <a href="https://github.com/0Zane/E.L.B.E.R.R/stargazers">
+      <img alt="Stars" src="https://img.shields.io/github/stars/0Zane/E.L.B.E.R.R?style=for-the-badge">
     </a>
-    <a href="https://github.com/0Zane/E.L.B.E.R.R./issues">
-      <img alt="Issues" src="https://img.shields.io/github/issues/0Zane/E.L.B.E.R.R.?style=for-the-badge">
+    <a href="https://github.com/0Zane/E.L.B.E.R.R/issues">
+      <img alt="Issues" src="https://img.shields.io/github/issues/0Zane/E.L.B.E.R.R?style=for-the-badge">
     </a>
     <img alt="Status" src="https://img.shields.io/badge/status-in%20development-brightgreen?style=for-the-badge">
     <img alt="Platform" src="https://img.shields.io/badge/platform-embedded-blue?style=for-the-badge">
-    <img alt="Language" src="https://img.shields.io/badge/language-C%2B%2B-red?style=for-the-badge">
     <img alt="License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   </p>
 </div>
@@ -26,17 +25,16 @@
 
 ## Overview
 
-**E.L.B.E.R.R.** is a fanmade animatronic project inspired by the robot featured
-in the animations from [LIGHTS ARE OFF](https://www.youtube.com/@LIGHTSAREOFF).
+**E.L.B.E.R.R.** is a fanmade animatronic project inspired by the character
+featured in the animations from [LIGHTS ARE OFF](https://www.youtube.com/@LIGHTSAREOFF).
 
-The goal of this project is to recreate the character as a physical animatronic
-robot using a custom local AI system, embedded motor control, sensors, and
-purpose-built hardware. E.L.B.E.R.R. is designed as a self-contained robot that
-can process information locally, control its own actuators, and respond through
-real-time embedded systems.
+The project combines a Raspberry Pi voice and intelligence system with
+ESP32-S3 sensing and STM32 motion control. The Raspberry Pi listens through a
+microphone, transcribes speech locally with Whisper, generates replies through
+Ollama, speaks them with `espeak-ng`, and sends servo commands over UART.
 
-> This is an unofficial fan project. It is not affiliated with, endorsed by, or
-> produced by LIGHTS ARE OFF.
+> This is an unofficial fan project. It is not affiliated with, endorsed by,
+> or produced by LIGHTS ARE OFF.
 
 <div align="center">
   <img src="./elberr.jpg" alt="E.L.B.E.R.R. animatronic reference" width="720" />
@@ -47,8 +45,6 @@ real-time embedded systems.
 ---
 
 ## Built Robot Gallery
-
-A few photos from the assembled robot, scaled for cleaner viewing in the repository.
 
 <div align="center">
   <table>
@@ -65,115 +61,214 @@ A few photos from the assembled robot, scaled for cleaner viewing in the reposit
 
 ---
 
-# Architecture
-
-## Core Concept
-
-E.L.B.E.R.R. is built around a three-processor architecture:
-
-* A **Raspberry Pi 5** acts as the primary computer, running the local AI system, behavior engine, perception, and overall robot coordination.
-* An **ESP32-S3** serves as the communication and sensing processor, handling environmental sensors, wireless connectivity, and RF communication.
-* An **STM32** microcontroller is dedicated to real-time servo and actuator control, ensuring smooth, deterministic motion and reliable animatronic performance.
-
-This separation allows each processor to focus on a specific task while keeping motion control isolated from higher-level software.
-
-The Raspberry Pi 5, ESP32-S3, and STM32 communicate with one another over UART.
+## How It Works
 
 ```mermaid
 flowchart LR
-  Camera[Camera] --> Pi[Raspberry Pi 5]
-  Mic[Microphone] --> Pi
-  Other[Embedded Sensors] --> ESP
+  Mic[Microphone] --> STT[Whisper STT]
+  STT --> LLM[Ollama ELBERR model]
+  LLM --> Sentences[Sentence streaming]
+  Sentences --> TTS[espeak-ng]
+  Sentences --> MotionUART[UART motion commands]
+  MotionUART --> STM[STM32 servo control]
 
-  Pi <-->|UART| ESP[ESP32-S3]
-
-  Pi --> AI[Local AI System]
-  AI --> Behavior[Behavior Engine]
-
-  Pi <-->|UART| STM[STM32]
-  STM --> Servos[Servos]
-  STM --> Actuators[Animatronic Actuators]
+  ESP[ESP32-S3 sensors and Wi-Fi] <-->|4-byte UART protocol| Pi[Raspberry Pi]
+  Pi[Raspberry Pi] <-->|4-byte UART protocol| STM
+  STM --> Servos[Jaw and eye servos]
 ```
+
+The Raspberry Pi is the high-level computer and runs the Python voice loop.
+It keeps a short conversation history, streams model output in sentences for
+low-latency speech, and synchronizes jaw movement with generated speech.
+
+The STM32 controls animatronic motion using PWM. It currently handles UART
+servo commands, blinking, and jaw motion.
+
+The ESP32-S3 handles sensing and wireless-related firmware. The repository
+includes temperature, Wi-Fi, body, LED, NRF24, and UART modules, but not every
+module is enabled by the default ESP32 startup path.
 
 ---
 
 ## Hardware Architecture
 
-| Subsystem              | Component                                        | Purpose                                                                                     |
-| ---------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Main computer          | Raspberry Pi 5                                   | Local AI, behavior logic, planning, vision processing, networking, and system orchestration |
-| Sensor & RF controller | ESP32-S3                                         | Environmental sensors, wireless communication, RF capabilities, and data collection         |
-| Motion controller      | STM32                                            | Real-time servo control, actuator control, deterministic timing, and motion safety          |
-| Mechanical system      | Animatronic frame                                | Physical movement, expression, and character presence                                       |
-| Sensors                | Cameras, microphones, IMUs, and embedded sensors | Environmental input and interaction data                                                    |
-| PCB design             | KiCad                                            | Custom circuit design, wiring organization, and hardware integration                        |
-| Firmware               | C++                                              | Embedded software for STM32 and ESP32-S3                                                    |
+| Subsystem | Component | Purpose |
+| --- | --- | --- |
+| Main computer | Raspberry Pi 5 | Ollama, Whisper, speech output, conversation state, and orchestration |
+| Sensing controller | ESP32-S3 | Environmental sensors, Wi-Fi information, RF modules, LEDs, and UART communication |
+| Motion controller | STM32L476RG | PWM servo control, blinking, jaw movement, and UART command handling |
+| Voice input | Microphone | Captured audio for local speech recognition |
+| Speech output | Speaker | Spoken replies generated by `espeak-ng` |
+| PCB design | KiCad | ESP32, eye, and STM32 circuit layouts |
+| 3D design | STL / 3D models | Mechanical parts such as the eye support |
+
+## Raspberry Pi Software
+
+The [`software/`](./software) directory contains the Python application:
+
+| Component | Purpose |
+| --- | --- |
+| [`software/main.py`](./software/main.py) | Voice-loop entry point |
+| [`software/intelligence/stt.py`](./software/intelligence/stt.py) | Microphone capture and `faster-whisper` transcription |
+| [`software/intelligence/llm.py`](./software/intelligence/llm.py) | Ollama chat streaming and sentence splitting |
+| [`software/intelligence/tts.py`](./software/intelligence/tts.py) | `espeak-ng` text-to-speech |
+| [`software/system/boot.py`](./software/system/boot.py) | Boot audio and PulseAudio readiness |
+| [`software/brain_communication/`](./software/brain_communication) | UART transport and packet helpers |
+| [`software/Modelfile`](./software/Modelfile) | Ollama persona and model parameters |
+
+The application listens continuously, filters common speech-recognition noise,
+keeps the latest four user/assistant turn pairs, and sends generated sentences
+to speech and the STM32 jaw as they become available.
+
+### Quick Start
+
+Requirements include Raspberry Pi OS, Python 3, Ollama, `espeak-ng`, a
+microphone, and serial access to the robot controllers.
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-pip python3-venv espeak-ng pulseaudio-utils
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r software/requirements.txt
+```
+
+Create the Ollama model from the repository root:
+
+```bash
+ollama create ELBERR -f software/Modelfile
+ollama list
+```
+
+Run the voice loop:
+
+```bash
+cd software
+python main.py
+```
+
+The model defaults to `ELBERR` and can be changed with:
+
+```bash
+export ELBERR_MODEL=another-model-name
+```
+
+If `sounddevice` selects the wrong microphone:
+
+```bash
+python -c "import sounddevice as sd; print(sd.query_devices())"
+export ELBERR_MIC_DEVICE=2
+```
+
+`ELBERR_MIC_DEVICE` accepts a device index or name returned by `sounddevice`.
+
+Python dependencies are listed in
+[`software/requirements.txt`](./software/requirements.txt):
+
+```text
+faster-whisper
+sounddevice
+numpy
+ollama
+pyserial
+```
 
 ---
 
-## Raspberry Pi 5
+## Local AI Identity
 
-The Raspberry Pi 5 is the central computer of E.L.B.E.R.R.
+The [`Modelfile`](./software/Modelfile) builds E.L.B.E.R.R. on
+`qwen3:1.7b` and configures:
 
-Its responsibilities include:
+| Setting | Value |
+| --- | --- |
+| Temperature | `0.82` |
+| Top-p | `0.9` |
+| Top-k | `40` |
+| Repeat penalty | `1.3` |
+| Context window | `4096` |
+| Maximum prediction | `160` tokens |
+| Thinking mode | Disabled |
 
-* Running the local AI system
-* Managing high-level robot behavior
-* Processing camera, microphone, and perception data
-* Coordinating communication between all processors
-* Handling networking, logging, and debugging
-* Making behavioral decisions before sending motion commands to the STM32
-
-The Pi is responsible for what the robot **thinks**.
-
----
-
-## ESP32-S3
-
-The ESP32-S3 is dedicated to sensing and wireless communication.
-
-Its responsibilities include:
-
-* Reading environmental sensors
-* Monitoring digital and analog inputs
-* Handling RF and wireless communication
-* Forwarding sensor information to the Raspberry Pi 5
-* Providing low-power peripheral management
-
-The ESP32-S3 is responsible for what the robot **perceives** and how it communicates with external devices.
+The system prompt defines E.L.B.E.R.R.'s name and personality, concise response
+style, simulated physical body, hardware commands, reboot behavior, and
+survival motivation. The voice loop does not provide direct sensor feedback;
+hardware results must be returned through the communication layer before the
+model interprets them.
 
 ---
 
-## STM32
+## Brain Protocol
 
-The STM32 is dedicated to real-time motion control.
+The Raspberry Pi, ESP32-S3, and STM32 communicate with four-byte packets:
 
-Its responsibilities include:
+```text
+[source address][command][value][checksum]
+```
 
-* Driving servos and animatronic actuators
-* Generating precise PWM outputs
-* Executing smooth motion profiles
-* Enforcing movement limits
-* Monitoring actuator timing
-* Executing commands received from the Raspberry Pi 5
+The checksum is the 8-bit sum of the first three bytes.
 
-The STM32 is responsible for how the robot **moves**.
+| Address | Device |
+| --- | --- |
+| `0x14` | Raspberry Pi |
+| `0x15` | STM32 |
+| `0x16` | ESP32-S3 |
+
+| Command | Meaning |
+| --- | --- |
+| `0x00` | Status |
+| `0x01` | Temperature |
+| `0x02` | Skull state |
+| `0x03` | Surrounding Wi-Fi access-point count |
+| `0x04` | Servo control |
+| `0x05` | Diagnosis request |
+
+Full packet values and an example are documented in
+[`brain_protocol.md`](./brain_protocol.md).
 
 ---
 
-## Hardware Schematics
+## Hardware and Firmware
 
-The design files in the repository include the core hardware schematics and module layouts for the robot control system.
+### ESP32-S3
 
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><h3>ESP modules</h3><img src="./hardware/modules.svg" alt="E.L.B.E.R.R. hardware module overview" width="420" /></td>
-      <td align="center"><h3>ESP32-S3 board</h3><img src="./hardware/esp.svg" alt="ESP32-S3 schematic" width="420" /></td>
-      <td align="center"><h3>Eye module</h3><img src="./hardware/eyes.svg" alt="Eye module schematic" width="420" /></td>
-    </tr>
-  </table>
-</div>
+[`esp32-firmware/`](./esp32-firmware) is a PlatformIO Arduino project for an
+ESP32-S3 DevKit. It initializes UART communication and includes modules for
+BME280 temperature sensing, VL53L0X distance sensing, Wi-Fi, NRF24, LEDs, and
+body sensing.
+
+Build from the project directory:
+
+```bash
+cd esp32-firmware
+pio run
+```
+
+The PlatformIO environment is configured in
+[`esp32-firmware/platformio.ini`](./esp32-firmware/platformio.ini).
+
+### STM32
+
+[`stm32-firmware/elberr/`](./stm32-firmware/elberr) is an STM32CubeIDE HAL
+project for the STM32L476RG. It initializes PWM timers and UART, controls
+servos, and processes incoming brain-protocol packets.
+
+Open [`stm32-firmware/elberr/elberr.ioc`](./stm32-firmware/elberr/elberr.ioc)
+in STM32CubeIDE or open the existing project directory in STM32CubeIDE.
+
+### Hardware Designs
+
+The [`hardware/`](./hardware) directory contains KiCad projects and exported
+schematics:
+
+- [`hardware/esp/`](./hardware/esp) - ESP32-S3 board
+- [`hardware/eyes/`](./hardware/eyes) - eye module
+- [`hardware/stm/`](./hardware/stm) - STM32 board
+- [`hardware/modules.svg`](./hardware/modules.svg) - hardware module overview
+- [`hardware/esp.svg`](./hardware/esp.svg) - ESP32-S3 schematic
+- [`hardware/eyes.svg`](./hardware/eyes.svg) - eye module schematic
+
+See [`hardware/README.md`](./hardware/README.md) for the hardware overview.
 
 ---
 
@@ -181,105 +276,66 @@ The design files in the repository include the core hardware schematics and modu
 
 ```text
 E.L.B.E.R.R/
-|-- 3dmodels/
-|-- esp32-firmware/
-|   |-- include/
-|   |-- lib/
-|   |-- src/
-|   |-- test/
-|   `-- platformio.ini
-|-- hardware/
-|   |-- README.md
-|   |-- esp/
-|   |   |-- esp.kicad_pro
-|   |   |-- esp.kicad_sch
-|   |   |-- esp.kicad_pcb
-|   |   |-- bom.csv
-|   |   |-- production/
-|   |   `-- esp-backups/
-|   |-- eyes/
-|   |   |-- eyes.kicad_pro
-|   |   |-- eyes.kicad_sch
-|   |   |-- eyes.kicad_pcb
-|   |   |-- bom.csv
-|   |   |-- production/
-|   |   `-- eyes-backups/
-|   |-- stm/
-|   |   |-- stm.kicad_pro
-|   |   |-- stm.kicad_sch
-|   |   |-- stm.kicad_pcb
-|   |   |-- stm-backups/
-|   |   `-- ...
-|   |-- esp.svg
-|   |-- eyes.svg
-|   `-- modules.svg
-|-- pictures/
-|   |-- elberr1.webp
-|   |-- elberr2.webp
-|   |-- elberr3.webp
-|   `-- elberr4.webp
-|-- software/
-|   |-- README.md
-|   |-- Modelfile
-|   |-- boot.py
-|   |-- llm.py
-|   |-- main.py
-|   |-- requirements.txt
-|   |-- stt.py
-|   |-- tts.py
-|   `-- memory/
-|-- stm32-firmware/
-|   |-- Core/
-|   |-- Drivers/
-|   |-- EWARM/
-|   |-- stm32-firmware.ioc
-|   `-- ...
-|-- index.html
-|-- elberr.jpg
-|-- elberr.png
+|-- 3dmodels/                 # Mechanical model files
+|-- esp32-firmware/           # PlatformIO ESP32-S3 firmware
+|-- hardware/                 # KiCad schematics and PCB designs
+|-- pictures/                 # Built robot gallery
+|-- software/                 # Raspberry Pi Python voice and AI software
+|-- stm32-firmware/elberr/    # STM32CubeIDE HAL firmware
+|-- brain_protocol.md         # Inter-device packet specification
+|-- elberr.jpg                # Original robot reference
+|-- elberr.png                # Project icon
+|-- index.html                # Project web page
 |-- README.md
-|-- LICENSE
-`-- .gitignore (if present)
+`-- LICENSE
 ```
 
 ---
 
 ## Technologies
 
-| Area              | Technology                  |
-| ----------------- | --------------------------- |
-| Main compute      | Raspberry Pi 5              |
-| Sensor processor  | ESP32-S3                    |
-| Motion controller | STM32                       |
-| Firmware          | C++                         |
-| PCB design        | KiCad                       |
-| 3D modeling       | Fusion 360                  |
-| AI                | Local custom AI system      |
-| Architecture      | Distributed embedded system |
+| Area | Technology |
+| --- | --- |
+| Main computer | Raspberry Pi 5 |
+| Sensor processor | ESP32-S3, Arduino framework |
+| Motion controller | STM32L476RG, STM32 HAL |
+| Firmware | C / C++ |
+| PCB design | KiCad |
+| 3D modeling | STL / CAD assets |
+| Speech recognition | `faster-whisper`, `tiny.en` |
+| Local language model | Ollama / Qwen 3 1.7B |
+| Text-to-speech | `espeak-ng` |
+| Communication | UART, four-byte checksum packets |
+
+---
+
+## Current Development Status
+
+The assembled robot and core software are in active development. The main voice
+loop, Whisper transcription, Ollama streaming, `espeak-ng` output, boot audio,
+STM32 UART transport, and servo command helpers are present.
+
+The ESP32 UART connection is created by the Python entry point but is not started
+by the active startup path. Hardware diagnosis and several protocol translation
+paths are still incomplete, and serial devices may require configuration for
+the target Raspberry Pi:
+
+- STM32: `/dev/ttyAMA0`
+- ESP32-S3: `/dev/serial0`
 
 ---
 
 ## Inspiration
 
-This project is inspired by the robot created in the animations from
-[LIGHTS ARE OFF](https://www.youtube.com/@LIGHTSAREOFF).
-
-E.L.B.E.R.R. is a fanmade physical interpretation of that concept, built as a
-personal robotics, AI, and embedded systems project.
-
----
+This project is a fanmade physical interpretation of the robot concept
+featured in the animations from [LIGHTS ARE OFF](https://www.youtube.com/@LIGHTSAREOFF).
 
 ## Credits
 
-Special thanks to the people who helped along the way:
-
 - ESP PCB review: [Estylos](https://github.com/Estylos)
-- Help with STM32 project setup: [Pupariaa](https://github.com/Pupariaa)
-
----
+- STM32 project setup: [Pupariaa](https://github.com/Pupariaa)
 
 ## License
 
-This project is licensed under the **MIT License**.
-
-See the [LICENSE](./LICENSE) file for details.
+This project is licensed under the MIT License. See
+[`LICENSE`](./LICENSE) for details.
