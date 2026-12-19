@@ -22,5 +22,5 @@ extern uint8_t ok_buffer[4];
 void send_boot_message();
 void send_message(uint8_t* message);
 void send_test();
-UartRxResult uart_receive_and_print(void);
+UartRxResult uart_receive(void);
 #endif /* INC_UART_H_ */

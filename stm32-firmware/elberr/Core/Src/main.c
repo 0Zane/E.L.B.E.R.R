@@ -157,7 +157,7 @@ int main(void)
   }
  
 
-  UartRxResult received = uart_receive_and_print();
+  UartRxResult received = uart_receive();
   if (received.status == HAL_OK){
     
     handle_command(received.buffer);
