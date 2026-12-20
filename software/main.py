@@ -87,6 +87,18 @@ def main() -> None:
                     first = False
                 print(f"< {sentence}", flush=True)
                 move_jaw(stm32_communication, ra.randint(0,4) * 10)
+                
+                buffer_tx = bytes([
+                    0x14,
+                    0x04,
+                    0x01,
+                    0x19
+                ])
+
+                stm32_communication.write(buffer_tx)
+                print(f"TX: {buffer_tx.hex(' ').upper()}")
+
+
                 speak(sentence)
                 reply_parts.append(sentence)
         except Exception as exc:
