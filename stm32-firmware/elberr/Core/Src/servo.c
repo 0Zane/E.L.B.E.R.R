@@ -24,14 +24,41 @@ void Blink(uint8_t InitialAngle){
 }
 
 
-  void AnimateJaw(int amplitude){
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 100 ); //Lower JAW
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 ); //Upper
-    HAL_Delay(200);
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 40-amplitude ); //lower
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 90 ); //Upper
-    HAL_Delay(200);
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_1, 100 ); //Lower JAW
-    Set_Servo_Angle( &htim3, TIM_CHANNEL_2, 60 ); //Upper
+void AnimateJaw(int amplitude){
+	int open_angle;
+	int step;
+	const int steps = 4;
 
-  }
+	if (amplitude < 0) {
+		amplitude = 0;
+	} else if (amplitude > 30) {
+		amplitude = 30;
+	}
+	open_angle = 70 - amplitude / 2;
+
+	Set_Servo_Angle(&htim3, TIM_CHANNEL_1, 100);
+	Set_Servo_Angle(&htim3, TIM_CHANNEL_2, 60);
+	HAL_Delay(100);
+
+	for (step = 1; step <= steps; step++) {
+		int lower_angle = 100 + (open_angle - 100) * step / steps;
+		int upper_angle = 60 + (75 - 60) * step / steps;
+
+		Set_Servo_Angle(&htim3, TIM_CHANNEL_1, (uint8_t)lower_angle);
+		Set_Servo_Angle(&htim3, TIM_CHANNEL_2, (uint8_t)upper_angle);
+		HAL_Delay(20);
+	}
+
+	HAL_Delay(250);
+
+	for (step = steps - 1; step >= 0; step--) {
+		int lower_angle = 100 + (open_angle - 100) * step / steps;
+		int upper_angle = 60 + (75 - 60) * step / steps;
+
+		Set_Servo_Angle(&htim3, TIM_CHANNEL_1, (uint8_t)lower_angle);
+		Set_Servo_Angle(&htim3, TIM_CHANNEL_2, (uint8_t)upper_angle);
+		HAL_Delay(20);
+	}
+
+	HAL_Delay(70);
+}

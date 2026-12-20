@@ -159,7 +159,7 @@ int main(void)
 
   UartRxResult received = uart_receive();
   if (received.status == HAL_OK){
-    
+	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_8, GPIO_PIN_SET);
     handle_command(received.buffer);
   }
 

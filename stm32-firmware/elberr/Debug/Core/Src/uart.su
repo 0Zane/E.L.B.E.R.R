@@ -1,4 +1,4 @@
-../Core/Src/uart.c:14:14:uart_receive_and_print	32	static
-../Core/Src/uart.c:32:6:send_boot_message	8	static
-../Core/Src/uart.c:37:6:send_message	16	static
-../Core/Src/uart.c:42:6:send_test	16	static
+../Core/Src/uart.c:13:14:uart_receive	24	static
+../Core/Src/uart.c:20:6:send_boot_message	8	static
+../Core/Src/uart.c:25:6:send_message	16	static
+../Core/Src/uart.c:30:6:send_test	16	static
