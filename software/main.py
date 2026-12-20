@@ -11,7 +11,6 @@ from intelligence.llm import stream_sentences, warmup
 from intelligence.stt import Listener, load_whisper
 from intelligence.tts import speak
 from intelligence.decisions import handle_decision
-from brain_communication.commands import move_jaw
 from brain_communication.uart import UartDevice
 
 MODEL = os.environ.get("ELBERR_MODEL", "ELBERR")
