@@ -37,14 +37,14 @@ def main() -> None:
         BAUDRATE=115200,
         SOURCE_ADDRESS_BYTE=0x14,
         TARGET_ADDRESS_BYTE=0x15,
-        PORT="/dev/ttyAMA0",
+        PORT="/dev/ttyAMA2",
         TIMEOUT=8.0,
     )
     esp32_communication = UartDevice(
         BAUDRATE=115200,
         SOURCE_ADDRESS_BYTE=0x14,
         TARGET_ADDRESS_BYTE=0x16,
-        PORT="/dev/serial0",
+        PORT="/dev/ttyAMA2",
         TIMEOUT=8.0,
     )
     stm32_communication.start_communication()
