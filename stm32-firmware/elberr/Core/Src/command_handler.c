@@ -13,7 +13,7 @@ bool checkLastByte(uint8_t buffer[4]){
 }
 
 void handle_command(uint8_t buffer[4]){
-    if (buffer[0] == 0x14 && checkLastByte(buffer)){
+    if (buffer[0] == 0x14 && checkLastByte(buffer)){ //if buffer is from RPI and is verified by checksum
         
         
         if (buffer[1] == 0x04){ //Servo control
