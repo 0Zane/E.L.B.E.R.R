@@ -10,6 +10,7 @@ from system.boot import bootsound
 from intelligence.llm import stream_sentences, warmup
 from intelligence.stt import Listener, load_whisper
 from intelligence.tts import speak
+from intelligence.decisions import handle_decision
 from brain_communication.commands import move_jaw
 from brain_communication.uart import UartDevice
 
@@ -85,22 +86,18 @@ def main() -> None:
                 if first:
                     print(f"[llm] first audio {time.perf_counter() - t0:.2f}s", flush=True)
                     first = False
-                print(f"< {sentence}", flush=True)
-                move_jaw(stm32_communication, ra.randint(0,4) * 10)
                 
-                buffer_tx = bytes([
-                    0x14,
-                    0x04,
-                    0x01,
-                    0x19
-                ])
+                decision = handle_decision(
+                    sentence,
+                    stm32=stm32_communication,
+                    esp32=esp32_communication,
+                )
+                spoken_text = decision["text"]
+                print(f"< {spoken_text}", flush=True)
 
-                stm32_communication.write(buffer_tx)
-                print(f"TX: {buffer_tx.hex(' ').upper()}")
-
-
-                speak(sentence)
-                reply_parts.append(sentence)
+                if spoken_text:
+                    speak(spoken_text)
+                    reply_parts.append(spoken_text)
         except Exception as exc:
             print(f"[llm] {exc}", flush=True)
             history.pop()
