@@ -37,10 +37,12 @@ void handle_command(uint8_t buffer[4]){
 
             case 0x03:
                 //close eyes
+                CloseEyes();
                 break;
             
             case 0x04:
                 //open eyes
+                OpenEyes();
                 break;
 
             default:
