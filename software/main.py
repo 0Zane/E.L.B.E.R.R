@@ -48,6 +48,7 @@ def main() -> None:
         TIMEOUT=8.0,
     )
     stm32_communication.start_communication()
+    esp32_communication.start_communication()
 
     #creating Model API
     client = ollama.Client()
