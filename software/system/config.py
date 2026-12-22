@@ -1,9 +1,8 @@
-STM32_UART_RX = 15
-STM32_UART_TX = 14
 
-ESP32_UART_TX = 4
-ESP32_UART_RX = 5
+UART_TX = 4
+UART_RX = 5
 
+AUDIO_VOLUME = "60%"
 
 ELBERR = "assistant"
 USER = "user"

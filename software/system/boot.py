@@ -7,7 +7,8 @@ import shutil
 import subprocess
 import time
 
-_VOLUME = "120%"
+from .config import AUDIO_VOLUME
+
 _PULSE_WAIT_S = 8.0
 
 
@@ -30,13 +31,13 @@ def _wait_for_pulse(timeout: float = _PULSE_WAIT_S) -> bool:
 
 def bootsound() -> None:
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    audio_file = os.path.abspath(os.path.join(script_dir, "..", "booting.WAV"))
+    audio_file = os.path.abspath(os.path.join(script_dir, "..", "..", "booting.WAV"))
 
     _wait_for_pulse()
 
     if shutil.which("pactl"):
         subprocess.run(
-            ["pactl", "set-sink-volume", "@DEFAULT_SINK@", _VOLUME],
+            ["pactl", "set-sink-volume", "@DEFAULT_SINK@", AUDIO_VOLUME],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             check=False,
