@@ -104,7 +104,7 @@ def main() -> None:
             continue
 
         if reply_parts:
-            history.append({"role": "me", "content": " ".join(reply_parts)})
+            history.append({"role": "assistant", "content": " ".join(reply_parts)})
             history = history[-(HISTORY_TURNS * 2) :] #reducing conversation size when sending to LLM
 
 
